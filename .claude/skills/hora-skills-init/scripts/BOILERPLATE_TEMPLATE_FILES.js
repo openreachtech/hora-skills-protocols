@@ -35,7 +35,7 @@ const BOILERPLATE_TEMPLATE_FILES = {
     'docs/skills.ja.md',
     'docs/skills.md',
     'hora.skills.config.js',
-    'kit/skills/@@@@-sample/SKILL.md',
+    'kit/skills/hopr-sample/SKILL.md',
     'lib/equip/CommandLineArguments.js',
     'lib/equip/HoraSkillsCli.js',
     'lib/equip/SkillsInstaller.js',
@@ -54,8 +54,8 @@ const BOILERPLATE_TEMPLATE_FILES = {
    * skill's `SKILL.md` and the reference beside it along with the folder.
    */
   RENAME_PATHS: [
-    'kit/skills/@@@@-sample',
-    'lib/equip/{{package-name-here}}.js',
+    'kit/skills/hopr-sample',
+    'lib/equip/hora-skills-protocols.js',
   ],
 }
 

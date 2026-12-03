@@ -1,5 +1,5 @@
 {
-  "name": "@openreachtech/{{package-name-here}}",
+  "name": "@openreachtech/hora-skills-protocols",
   "version": "0.0.0",
   "description": "TODO: fulfill here",
   "type": "module",
@@ -11,7 +11,7 @@
     "!docs/cloning.ja.md"
   ],
   "bin": {
-    "{{package-name-here}}": "lib/equip/{{package-name-here}}.js"
+    "hora-skills-protocols": "lib/equip/hora-skills-protocols.js"
   },
   "keywords": [
     "hora",
@@ -30,14 +30,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openreachtech/{{package-name-here}}.git"
+    "url": "git+https://github.com/openreachtech/hora-skills-protocols.git"
   },
   "author": "Open Reach Tech Inc.",
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/openreachtech/{{package-name-here}}/issues"
+    "url": "https://github.com/openreachtech/hora-skills-protocols/issues"
   },
-  "homepage": "https://github.com/openreachtech/{{package-name-here}}#readme",
+  "homepage": "https://github.com/openreachtech/hora-skills-protocols#readme",
   "engines": {
     "node": ">=24.19.0",
     "npm": ">=11.17.0"

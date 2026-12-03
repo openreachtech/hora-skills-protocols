@@ -41,12 +41,12 @@ Two strings stand in for what only the new package can decide, and the conversio
 
 | Placeholder | Stands for |
 | :-- | :-- |
-| `{{package-name-here}}` | The package name, and the command name that follows from it |
-| `@@@@-` | This library's skill prefix, the hyphen included |
+| `hora-skills-protocols` | The package name, and the command name that follows from it |
+| `hopr-` | This library's skill prefix, the hyphen included |
 
 The package name is one string in every role it appears in: the npm package (scoped), the `bin` command, the file `bin` points at, the `repository`, `bugs` and `homepage` URLs, and `.hora/<package name>.json`, the record of what an installation placed. The prefix is stated in one place, `skillPrefix` in `hora.skills.config.js`, which both maintenance scripts read.
 
-**`{{package-name-here}}` and `@@@@-` are invalid as the values they stand for, on purpose.** A package name may hold only URL-friendly characters, so `npm publish` refuses `@openreachtech/{{package-name-here}}`; and a skill is invoked as `/<name>` over `[a-z0-9-]`, so `/@@@@-sample` cannot be called. **A clone that never converts them therefore cannot pass for one that did** — which a valid-looking placeholder would have let it do. It still runs green in the meantime, so the checks are worth something from the first commit.
+**`hora-skills-protocols` and `hopr-` are invalid as the values they stand for, on purpose.** A package name may hold only URL-friendly characters, so `npm publish` refuses `@openreachtech/hora-skills-protocols`; and a skill is invoked as `/<name>` over `[a-z0-9-]`, so `/hopr-sample` cannot be called. **A clone that never converts them therefore cannot pass for one that did** — which a valid-looking placeholder would have let it do. It still runs green in the meantime, so the checks are worth something from the first commit.
 
 **`.github/workflows/boilerplate-version.yml` is deleted, unless the clone is a boilerplate too.** The workflow holds a release pull request to one version stated in the title, in the `release/x.x.x` branch and in `## Version` of `about-boilerplate.md`, and that third record belongs to a boilerplate alone. Elsewhere the job skips itself, and GitHub still lists a skipped job as a check of its own, so every release pull request would carry a `1 skipped check` row. The repository name decides it, by the same `*-boilerplate*` test the job reads: `id:furo` gives `hora-skills-furo` and the file goes, while a boilerplate cloned to make another keeps it, and the conversion reports that it was kept.
 
