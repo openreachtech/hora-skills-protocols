@@ -6,5 +6,5 @@
  * is stated here alone.
  */
 export default {
-  skillPrefix: '@@@@',
+  skillPrefix: 'hopr',
 }

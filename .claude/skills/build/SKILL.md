@@ -1,6 +1,6 @@
 ---
 name: build
-description: "Repository-specific build convention: kit/skills/ holds one level of skill folders named @@@@-*, and the build copies those folders into dist/skills/ unchanged to produce the flat .claude/skills/ layout that consuming repositories install. Use when rebuilding the dist/ output, or when adding, renaming or placing a skill under kit/skills/."
+description: "Repository-specific build convention: kit/skills/ holds one level of skill folders named hopr-*, and the build copies those folders into dist/skills/ unchanged to produce the flat .claude/skills/ layout that consuming repositories install. Use when rebuilding the dist/ output, or when adding, renaming or placing a skill under kit/skills/."
 ---
 
 # Build
@@ -11,7 +11,7 @@ Consuming repositories install skills as a single flat list directly under `.cla
 
 ## Source layout
 
-`kit/skills/` contains skill folders and nothing else. Every one carries this library's own prefix, `@@@@-` until a clone replaces it, and what the library holds is the domain that clone states.
+`kit/skills/` contains skill folders and nothing else. Every one carries this library's own prefix, `hopr-` until a clone replaces it, and what the library holds is the domain that clone states.
 
 The sibling libraries lay their own `kit/skills/` out the same way, so a skill moves between them by moving its folder, and the build and the audit read the same tree in every one of them.
 
@@ -28,10 +28,10 @@ A skill folder may hold its own subdirectories (`references/`, `scripts/`), but 
 A skill folder's name is the skill's `name:`, and the folder name it gets under `dist/skills/`, all one string:
 
 ```
-kit/skills/@@@@-code-review/   name: @@@@-code-review   →   dist/skills/@@@@-code-review/
+kit/skills/hopr-code-review/   name: hopr-code-review   →   dist/skills/hopr-code-review/
 ```
 
-The prefix is part of the name: the skill is invoked as `/@@@@-code-review`. It belongs to this library and to no other, so no two libraries claim one prefix. `@@@@-` is the placeholder, and it is stated in one place — `skillPrefix` in `hora.skills.config.js`, which this script and the audit's both read.
+The prefix is part of the name: the skill is invoked as `/hopr-code-review`. It belongs to this library and to no other, so no two libraries claim one prefix. `hopr-` is the placeholder, and it is stated in one place — `skillPrefix` in `hora.skills.config.js`, which this script and the audit's both read.
 
 The prefix buys two things. A consuming repository installs these skills side by side with its own, and with the sibling libraries' — a project equips whichever domains it works in — all in one flat list, and the prefix is what tells a reader at a glance which skills came from this library. And because every prefix belongs to exactly one library and a filesystem cannot hold two folders of one name in one directory, no two installed skills can end up with the same name — the flat namespace is protected by the source layout itself, with nothing to check.
 
@@ -46,7 +46,7 @@ It validates the whole source tree first (below), then deletes `dist/skills/` ou
 Each skill folder is then copied to `dist/skills/<folder name>/` **byte for byte**. Nothing is rewritten:
 
 - The `name:` line stays. The field and the folder name are the same string by construction, so there is no second, divergent source of truth to remove.
-- No source note is appended. The source path is `kit/skills/<name>/`, and the prefix names the library, so an installed `@@@@-code-review/` already says where it came from. A footer repeating it would be text to maintain that carries nothing.
+- No source note is appended. The source path is `kit/skills/<name>/`, and the prefix names the library, so an installed `hopr-code-review/` already says where it came from. A footer repeating it would be text to maintain that carries nothing.
 
 Validation runs before the deletion, so a source tree that cannot produce a valid flat namespace leaves the previous output untouched rather than half-replaced. Every problem found is reported at once, not one per run:
 
@@ -69,10 +69,10 @@ Restricting names to a single case is what lets the folder-name comparison be ex
 
 Choose the name for the reader who sees a flat list of skills and never sees this repository — then create the folder under `kit/skills/`, and declare the same string as `name:`.
 
-A clone starts with no names of its own: `@@@@-sample` is a placeholder and goes with the first real skill. The conventions the existing libraries arrived at are worth keeping for whatever replaces it:
+A clone starts with no names of its own: `hopr-sample` is a placeholder and goes with the first real skill. The conventions the existing libraries arrived at are worth keeping for whatever replaces it:
 
 | Convention | Examples |
 |---|---|
-| Drop structural words that only place a skill within its domain (`declarations`, `shared`, `members`) | `@@@@-async`, `@@@@-accessors`, `@@@@-methods` |
-| Keep a classifying word when it is what a reader would search for | `@@@@-classes-constructor`, `@@@@-modules-exports` |
-| Two or more words read better as a command name than one | `@@@@-code-review` over `@@@@-review` |
+| Drop structural words that only place a skill within its domain (`declarations`, `shared`, `members`) | `hopr-async`, `hopr-accessors`, `hopr-methods` |
+| Keep a classifying word when it is what a reader would search for | `hopr-classes-constructor`, `hopr-modules-exports` |
+| Two or more words read better as a command name than one | `hopr-code-review` over `hopr-review` |
