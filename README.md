@@ -2,7 +2,7 @@
 
 *[日本語](https://github.com/openreachtech/hora-skills-protocols/blob/main/README.ja.md)*
 
-TODO: fulfill here
+A distribution package of the API protocol skills.
 
 Installed into any repository on its own, and equipped by Hora Kit as one of its skill libraries.
 

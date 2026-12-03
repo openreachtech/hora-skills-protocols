@@ -1,7 +1,7 @@
 {
   "name": "@openreachtech/hora-skills-protocols",
   "version": "0.0.0",
-  "description": "TODO: fulfill here",
+  "description": "Distributes the API protocol skills used to develop with Hora Kit.",
   "type": "module",
   "files": [
     "dist/",

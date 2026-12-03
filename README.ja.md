@@ -2,7 +2,7 @@
 
 *[English](https://github.com/openreachtech/hora-skills-protocols/blob/main/README.md)*
 
-TODO: fulfill here
+API プロトコルのスキルを配布するパッケージです。
 
 単体でどのリポジトリにも導入でき、Hora Kit ではそのスキルライブラリの 1 つとして装備されます。
 
