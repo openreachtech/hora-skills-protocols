@@ -3,8 +3,6 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/boilerplate-version.yml':
-        - 'actions/checkout@v7'
     '.github/workflows/fill-publish-version.yml':
         - 'actions/github-script@v9'
     '.github/workflows/main-guard.yml': []
