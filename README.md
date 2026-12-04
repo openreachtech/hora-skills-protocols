@@ -14,13 +14,15 @@ The skills distributed are all of one domain. Every name opens with a prefix of 
 
 In `@openreachtech/hora-skills-protocols`, every skill name carries the `hopr-` prefix.
 
+This release carries no skill yet. It ships `dist/hora-package.json`, which declares the API protocols `action-call@1`, `graphql@1`, `json-rpc@1` and `rest@1`, so origin packs such as `hora-skills-ort-renchan` and `hora-skills-ort-furo` can name this package as a peer. The protocol skills come in a later minor release.
+
 [**Skill catalog**](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.md) ([日本語](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.ja.md)) — every skill in this package with a one- or two-line summary, listed by the command name it is invoked by.
 
 The source is organized at `kit/skills/<name>/`, with no domain directory in between: the package is the domain, so a folder repeating it would carry nothing. `dist/` is the published build output — the same skill folders, verified and copied through, which is the flat shape Claude Code expects. A skill folder's name is its `name:` and the folder name it installs as — one string throughout, so the name you see in the catalog is the command you type.
 
 ## Installation
 
-Requires Node.js 20.0.0 or newer, the floor `engines` declares. The CI builds against the current LTS.
+Requires Node.js 24.19.0 or newer, the floor `engines` declares. The CI builds against the current LTS.
 
 ```sh
 npm install -D @openreachtech/hora-skills-protocols

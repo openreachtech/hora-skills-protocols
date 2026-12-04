@@ -14,13 +14,15 @@ API プロトコルのスキルを配布するパッケージです。
 
 `@openreachtech/hora-skills-protocols` では、全スキル名に `hopr-` プレフィックスが付与されています。
 
+このリリースにはまだスキルがありません。同梱する `dist/hora-package.json` が API プロトコル `action-call@1`、`graphql@1`、`json-rpc@1`、`rest@1` を宣言しており、`hora-skills-ort-renchan` や `hora-skills-ort-furo` などのオリジンパックがこのパッケージを peer として指定できます。プロトコルのスキルは今後のマイナーリリースで追加します。
+
 [**スキルカタログ**](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.ja.md) ([English](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.md)) — このパッケージに収録された全スキルの一覧と概要(1〜2 行)を、呼び出しコマンド名で並べています。
 
 ソースは `kit/skills/<name>/` に配置され、間にドメインのディレクトリはありません。パッケージがドメインそのものなので、それを繰り返すフォルダは何も運びません。`dist/` が公開されるビルド成果物です。同じスキルフォルダを検査した上でそのまま写した形で、これが Claude Code の求めるフラットな構成です。スキルフォルダ名はそのスキルの `name:` であり、インストール後のフォルダ名でもあります。一貫して同じ 1 つの文字列なので、カタログで見た名前がそのまま入力するコマンドになります。
 
 ## インストール
 
-Node.js 20.0.0 以降が必要です(`package.json` の `engines` が宣言している下限)。CI は現行の LTS でビルドしています。
+Node.js 24.19.0 以降が必要です(`package.json` の `engines` が宣言している下限)。CI は現行の LTS でビルドしています。
 
 ```sh
 npm install -D @openreachtech/hora-skills-protocols
