@@ -65,6 +65,30 @@ The name rule recognizes this library's prefix alone, so a skill dropped in from
 
 Restricting names to a single case is what lets the folder-name comparison be exact, and what keeps two names from folding onto one folder on a case-insensitive filesystem (macOS, Windows default).
 
+## The package declaration
+
+A pack may carry `kit/hora-package.json`, which says what the pack is (an origin, a protocol pack, a language pack or a principles pack) for the tool that resolves packs. The build validates it against `schemas/hora-package.schema.json` and copies it byte for byte to `dist/hora-package.json`. A pack without one builds as before, and a `dist/hora-package.json` left by an earlier build is removed.
+
+A pack may also carry handbook pages under `kit/stack/`, which the build copies to `dist/stack/` so `hora-core resolve` finds them where it looks. The copy replaces the previous `dist/stack/`, so a page removed from `kit/stack/` leaves `dist/` too, and a refused build leaves `dist/stack/` as it was.
+
+The checker reads the shipped schema and fails on any keyword it does not implement, so a schema that moves ahead of it stops the build instead of passing silently. The build refuses, with a message naming the problem:
+
+| Aborts the build | Why |
+|---|---|
+| A declaration that is not JSON or does not match the schema | `dist/` would carry a file the resolver cannot read. |
+| A `principles` pack whose `skillLanguages` leaves out a skill | The resolver cannot tell which rows the skill holds on. |
+| A `protocol` pack whose `skillProtocols` leaves out a skill, or maps one to a protocol not in `protocols` | The resolver cannot tell which protocol the skill belongs to. |
+| An origin whose `defaultProtocol` is not in `serves` (a backend), in `consumes` (a frontend), or in either (a fullstack origin) | A project without `hora.stack.json` would get a protocol the origin does not speak. |
+| An optional peer in `peerDependenciesMeta` | A pack that needs its peer to resolve cannot treat it as optional. |
+| A package in both `peerDependencies` and `dependencies` | One package would be required in two roles. |
+| A skills pack (`@openreachtech/hora-skills-*`) in `dependencies` | A dependency lands nested, where the install scripts do not look. |
+
+The peer rules apply only to a pack that has a declaration. Validation runs before `dist/` is touched, like the rest.
+
+## A pack with no skill
+
+`kit/skills/` may be empty or hold only `.gitkeep`, and the build then copies zero skills. A thin pack that ships a declaration and no skill builds, and so does the audit. A `kit/skills/` that does not exist still aborts the build, as it always did, and leaves `dist/` untouched. `.gitkeep` directly under `kit/skills/` is passed over like the files an operating system leaves behind.
+
 ## Naming a new skill
 
 Choose the name for the reader who sees a flat list of skills and never sees this repository — then create the folder under `kit/skills/`, and declare the same string as `name:`.

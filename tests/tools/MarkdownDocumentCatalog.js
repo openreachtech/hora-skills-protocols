@@ -112,6 +112,21 @@ export default class MarkdownDocumentCatalog {
   }
 
   /**
+   * Collect every link under the root that resolves to nothing, with the document that holds it.
+   *
+   * @returns {Array<string>} One `<document path>: <target>` line per broken link, empty when the root holds no document.
+   * @public
+   */
+  collectBrokenLinks () {
+    return this.collectDocumentPaths()
+      .flatMap(documentPath =>
+        this.buildDocument({ documentPath })
+          .collectBrokenLinkTargets()
+          .map(target => `${documentPath}: ${target}`)
+      )
+  }
+
+  /**
    * Build the document sitting at one path.
    *
    * @param {{

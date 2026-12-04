@@ -16,15 +16,16 @@ const prefix = config.skillPrefix
 const namePattern = new RegExp(`^(?=.{1,64}$)${prefix}-[a-z0-9]+(?:-[a-z0-9]+)*$`, 'u')
 
 /*
- * Files an operating system leaves in any folder it has shown. `.gitignore`
- * keeps them out of the repository, so they are never part of the source, and
- * a copy left in a working tree is passed over rather than failing the audit.
+ * Files an operating system leaves in any folder it has shown, and `.gitkeep`,
+ * which holds `kit/skills/` open in a pack that has no skill yet. None of them is
+ * a skill, so a copy in a working tree is passed over rather than failing the audit.
  */
 const IGNORED_FILE_NAMES = [
   '.DS_Store',
   'Thumbs.db',
   'ehthumbs.db',
   'ehthumbs_vista.db',
+  '.gitkeep',
 ]
 
 /**
@@ -169,15 +170,23 @@ function readSkillEntry (dirent) {
   }
 }
 
-const skillEntries = readdirSync(sourceRoot, { withFileTypes: true })
-  .filter(it => !IGNORED_FILE_NAMES.includes(it.name))
-  .map(it => readSkillEntry(it))
+const skillEntries = existsSync(sourceRoot)
+  ? readdirSync(sourceRoot, { withFileTypes: true })
+    .filter(it => !IGNORED_FILE_NAMES.includes(it.name))
+    .map(it => readSkillEntry(it))
+  : []
 
 const presentSkillFolderNames = skillEntries
   .filter(it => it.hasSkillMd)
   .map(it => it.folderName)
 
 const problemGroups = [
+  {
+    heading: 'kit/skills does not exist',
+    lines: existsSync(sourceRoot)
+      ? []
+      : ['kit/skills/'],
+  },
   {
     heading: 'Not a skill directory',
     lines: skillEntries
