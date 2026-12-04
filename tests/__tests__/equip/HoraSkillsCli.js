@@ -363,7 +363,7 @@ describe('HoraSkillsCli', () => {
           override: {
             installResult: {
               installedSkillNames: [
-                '@@@@-query-resolver',
+                'hopr-query-resolver',
               ],
               removedSkillNames: [],
             },
@@ -374,11 +374,11 @@ describe('HoraSkillsCli', () => {
           override: {
             installResult: {
               installedSkillNames: [
-                '@@@@-naming',
-                '@@@@-jsdoc',
+                'hopr-naming',
+                'hopr-jsdoc',
               ],
               removedSkillNames: [
-                '@@@@-css',
+                'hopr-css',
               ],
             },
           },
@@ -1166,7 +1166,7 @@ describe('HoraSkillsCli', () => {
               'install',
             ],
           },
-          expected: '/consumer/.hora/{{package-name-here}}.json',
+          expected: '/consumer/.hora/hora-skills-protocols.json',
         },
         {
           input: {
@@ -1176,7 +1176,7 @@ describe('HoraSkillsCli', () => {
               'tools/skills',
             ],
           },
-          expected: '/consumer/.hora/{{package-name-here}}.json',
+          expected: '/consumer/.hora/hora-skills-protocols.json',
         },
       ]
 
@@ -1206,17 +1206,17 @@ describe('HoraSkillsCli', () => {
             ],
           },
           expected: [
-            '/consumer/.hora/{{package-name-here}}.json',
+            '/consumer/.hora/hora-skills-protocols.json',
           ],
         },
         {
           override: {
             linkedPaths: [
-              '/consumer/.hora/{{package-name-here}}.json',
+              '/consumer/.hora/hora-skills-protocols.json',
             ],
           },
           expected: [
-            '/consumer/.hora/{{package-name-here}}.json',
+            '/consumer/.hora/hora-skills-protocols.json',
           ],
         },
         {
@@ -1254,10 +1254,10 @@ describe('HoraSkillsCli', () => {
         {
           override: {
             linkedManifestFilePaths: [
-              '/consumer/.hora/{{package-name-here}}.json',
+              '/consumer/.hora/hora-skills-protocols.json',
             ],
           },
-          expected: '/consumer/.hora/{{package-name-here}}.json is reached through a symbolic link.',
+          expected: '/consumer/.hora/hora-skills-protocols.json is reached through a symbolic link.',
         },
       ]
 
@@ -1297,7 +1297,7 @@ describe('HoraSkillsCli', () => {
         {
           override: {
             distributedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: '1 skills distributed',
@@ -1305,8 +1305,8 @@ describe('HoraSkillsCli', () => {
         {
           override: {
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-stub-api',
+              'hopr-query-resolver',
+              'hopr-stub-api',
             ],
           },
           expected: '2 skills distributed',
@@ -1348,7 +1348,7 @@ describe('HoraSkillsCli', () => {
           override: {
             uninstallResult: {
               removedSkillNames: [
-                '@@@@-query-resolver',
+                'hopr-query-resolver',
               ],
             },
           },

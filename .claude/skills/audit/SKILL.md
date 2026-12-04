@@ -1,15 +1,17 @@
 ---
 name: audit
-description: "Repository-specific check that every skill sits directly under kit/skills/, carries its `@@@@-` prefix, and declares a `name:` equal to its own folder name, and that both skill catalogs carry a row for every one of them and a row for nothing else — the layout rules the build aborts on plus the catalogs, reported all at once with a non-zero exit for CI. Use before committing a new, renamed or moved skill. It reports only; it renames and moves nothing, it checks no frontmatter field other than `name:`, and it reads nothing of a sibling library."
+description: "Repository-specific check that every skill sits directly under kit/skills/, carries its `hopr-` prefix, and declares a `name:` equal to its own folder name, and that both skill catalogs carry a row for every one of them and a row for nothing else — the layout rules the build aborts on plus the catalogs, reported all at once with a non-zero exit for CI. Use before committing a new, renamed or moved skill. It reports only; it renames and moves nothing, it checks no frontmatter field other than `name:`, and it reads nothing of a sibling library."
 ---
 
 # Audit
 
-A skill's folder name is its `name:` and the folder name it is installed under — one string, three places. Consuming repositories install every skill of this library, and of its sibling libraries, side by side under `.claude/skills/`, so all of those names live in **one flat namespace**, and the source layout is what protects it: one level of skill folders directly under `kit/skills/`, the `@@@@-` prefix that no sibling library uses, and a filesystem that will not hold two folders of one name in one directory.
+A skill's folder name is its `name:` and the folder name it is installed under — one string, three places. Consuming repositories install every skill of this library, and of its sibling libraries, side by side under `.claude/skills/`, so all of those names live in **one flat namespace**, and the source layout is what protects it: one level of skill folders directly under `kit/skills/`, the `hopr-` prefix that no sibling library uses, and a filesystem that will not hold two folders of one name in one directory.
 
 That protection is only as real as the layout. A skill placed one directory deeper, a `name:` edited without renaming its folder, a folder renamed without editing `name:` — none of these look wrong in the file they occur in, and each breaks the one guarantee the whole scheme rests on. This audit makes the state of the layout visible from outside any single file.
 
 ## What is checked
+
+A `kit/skills/` that does not exist is a failure, as it is for the build. An empty `kit/skills/` is not, because a pack that ships a declaration and no skill is allowed.
 
 For every entry directly under `kit/skills/`:
 
@@ -32,7 +34,7 @@ The walk starts at `kit/skills/` and goes nowhere else. This repository's own sk
 
 These are exactly the failures the build aborts on, and they are stated identically in both places on purpose. The build enforces them because a violation would destroy or misplace its output; this audit enforces them so a CI job can reject the commit before anyone runs a build. Neither is a substitute for the other, so the rule is written out in both rather than shared through an import that would tie one skill's script to the other's — and a test pins the two copies of the name pattern to each other, so changing it in one place alone fails.
 
-The files an operating system leaves in a folder it has shown — `.DS_Store`, `Thumbs.db`, `ehthumbs.db`, `ehthumbs_vista.db` — are passed over, as the build passes them over: `.gitignore` keeps them out of the repository, so CI never sees one, and a copy in a working tree is not a problem of the kit.
+The files an operating system leaves in a folder it has shown (`.DS_Store`, `Thumbs.db`, `ehthumbs.db`, `ehthumbs_vista.db`) are passed over, as the build passes them over: `.gitignore` keeps them out of the repository, so CI never sees one, and a copy in a working tree is not a problem of the kit. A `.gitkeep` directly under `kit/skills/` is passed over too, because it holds the folder open in a pack with no skill yet.
 
 Every problem found is reported, grouped by kind, in one run: fixing a layout mistake often surfaces the next one, and a report that stops at the first failure would take as many runs as there are mistakes.
 
@@ -54,6 +56,6 @@ It exits `0` when every skill sits directly under `kit/skills/` and declares a `
 
 For a `name:` that disagrees with its folder name, decide which of the two is the name the skill should ship under, then make the other match it. The folder name is what a consuming repository installs and invokes, so the choice is about the installed command name, not about tidiness in the tree.
 
-For a skill in the wrong place — nested too deep, or carrying a prefix this library does not own — move the folder to the library its prefix names, or change both the prefix and `name:` to `@@@@-`. Renaming is the deliberate part: an installed skill's name is what consuming repositories invoke, so a rename is a breaking change for them.
+For a skill in the wrong place — nested too deep, or carrying a prefix this library does not own — move the folder to the library its prefix names, or change both the prefix and `name:` to `hopr-`. Renaming is the deliberate part: an installed skill's name is what consuming repositories invoke, so a rename is a breaking change for them.
 
 Renaming a skill breaks no references inside this library: the skill-writing convention prohibits referring to another skill by name or by relative path, requiring a descriptive reference to the concept instead. That prohibition exists so a rename stays local to the one folder.

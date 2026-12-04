@@ -245,6 +245,73 @@ describe('MarkdownDocumentCatalog', () => {
 })
 
 describe('MarkdownDocumentCatalog', () => {
+  describe('#collectBrokenLinks()', () => {
+    describe('should name each link that resolves to nothing with its document', () => {
+      const cases = [
+        {
+          input: {
+            rootUrl: '../../fixtures/document-links/',
+          },
+          expected: [
+            'alpha.md: #missing-heading',
+            'alpha.md: ./missing.md',
+            'alpha.md: ./beta.md#missing-heading',
+          ],
+        },
+        {
+          input: {
+            rootUrl: '../../fixtures/document-links/nested/',
+          },
+          expected: [], // ../alpha.md leaves the root but is a file that exists
+        },
+      ]
+
+      test.each(cases)('rootUrl: $input.rootUrl', ({ input, expected }) => {
+        const rootPath = fileURLToPath(new URL(input.rootUrl, import.meta.url))
+
+        const received = MarkdownDocumentCatalog.create({
+          rootPath,
+        })
+          .collectBrokenLinks()
+
+        expect(received)
+          .toEqual(expected)
+      })
+    })
+
+    describe('should build each document once', () => {
+      test('rootUrl: ../../fixtures/document-links/', () => {
+        const rootPath = fileURLToPath(new URL('../../fixtures/document-links/', import.meta.url))
+
+        const catalog = MarkdownDocumentCatalog.create({
+          rootPath,
+        })
+        const buildSpy = jest.spyOn(catalog, 'buildDocument')
+
+        catalog.collectBrokenLinks()
+
+        expect(buildSpy.mock.calls.map(([{ documentPath }]) => documentPath))
+          .toEqual(catalog.collectDocumentPaths())
+      })
+    })
+
+    describe('should return no link for a root that holds no document', () => {
+      test('rootUrl: ../../fixtures/package-declaration/', () => {
+        const rootPath = fileURLToPath(new URL('../../fixtures/package-declaration/', import.meta.url))
+
+        const received = MarkdownDocumentCatalog.create({
+          rootPath,
+        })
+          .collectBrokenLinks()
+
+        expect(received)
+          .toEqual([])
+      })
+    })
+  })
+})
+
+describe('MarkdownDocumentCatalog', () => {
   describe('#buildDocument()', () => {
     describe('should be an instance of the document class', () => {
       const cases = [

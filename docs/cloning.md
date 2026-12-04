@@ -28,8 +28,20 @@ Two or more characters of lowercase letters and digits joined by single hyphens,
 | `hor-` | `@openreachtech/hora-skills-ort-renchan` — `backend` |
 | `hof-` | `@openreachtech/hora-skills-ort-furo` — `frontend` |
 | `hos-` | `@openreachtech/hora-skills-ort-support` — `support` |
+| `hosa-` | `@openreachtech/hora-addon-security-audit` |
+| `hoao-` | `@openreachtech/hora-addon-review` |
+| `hodj-` | `@openreachtech/hora-skills-ort-django` |
+| `honx-` | `@openreachtech/hora-skills-ort-nextjs` |
+| `homc-` | `@openreachtech/hora-skills-ort-mobile-core` |
+| `homa-` | `@openreachtech/hora-skills-ort-mobile-android` |
+| `homi-` | `@openreachtech/hora-skills-ort-mobile-ios` |
+| `hoix-` | `@openreachtech/hora-skills-ort-uiux` |
+| `hocr-` | `@openreachtech/hora-skills-ort-crm` |
+| `hora-` | `@openreachtech/hora`, `@openreachtech/hora-addon-auto-mode` |
+| `hora-solo-npm-release-` | `@openreachtech/hora-skills-npm-release` |
+| `hora-solo-review-` | `@openreachtech/hora-skills-review` |
 
-**Nothing requires a prefix to look like those.** They share `ho` because the four were made by copying one another, not because the scheme asks for it — a package outside that family picks whatever it likes within the rule above.
+**Nothing requires a prefix to look like those.** Most share `ho` because the packs were made by copying one another, not because the scheme asks for it. A package outside that family picks whatever it likes within the rule above.
 
 ## Running the conversion
 
@@ -41,14 +53,25 @@ Two strings stand in for what only the new package can decide, and the conversio
 
 | Placeholder | Stands for |
 | :-- | :-- |
-| `{{package-name-here}}` | The package name, and the command name that follows from it |
-| `@@@@-` | This library's skill prefix, the hyphen included |
+| `hora-skills-protocols` | The package name, and the command name that follows from it |
+| `hopr-` | This library's skill prefix, the hyphen included |
 
 The package name is one string in every role it appears in: the npm package (scoped), the `bin` command, the file `bin` points at, the `repository`, `bugs` and `homepage` URLs, and `.hora/<package name>.json`, the record of what an installation placed. The prefix is stated in one place, `skillPrefix` in `hora.skills.config.js`, which both maintenance scripts read.
 
-**`{{package-name-here}}` and `@@@@-` are invalid as the values they stand for, on purpose.** A package name may hold only URL-friendly characters, so `npm publish` refuses `@openreachtech/{{package-name-here}}`; and a skill is invoked as `/<name>` over `[a-z0-9-]`, so `/@@@@-sample` cannot be called. **A clone that never converts them therefore cannot pass for one that did** — which a valid-looking placeholder would have let it do. It still runs green in the meantime, so the checks are worth something from the first commit.
+**`hora-skills-protocols` and `hopr-` are invalid as the values they stand for, on purpose.** A package name may hold only URL-friendly characters, so `npm publish` refuses `@openreachtech/hora-skills-protocols`; and a skill is invoked as `/<name>` over `[a-z0-9-]`, so `/hopr-sample` cannot be called. **A clone that never converts them therefore cannot pass for one that did** — which a valid-looking placeholder would have let it do. It still runs green in the meantime, so the checks are worth something from the first commit.
 
 **`.github/workflows/boilerplate-version.yml` is deleted, unless the clone is a boilerplate too.** The workflow holds a release pull request to one version stated in the title, in the `release/x.x.x` branch and in `## Version` of `about-boilerplate.md`, and that third record belongs to a boilerplate alone. Elsewhere the job skips itself, and GitHub still lists a skipped job as a check of its own, so every release pull request would carry a `1 skipped check` row. The repository name decides it, by the same `*-boilerplate*` test the job reads: `id:furo` gives `hora-skills-furo` and the file goes, while a boilerplate cloned to make another keeps it, and the conversion reports that it was kept.
+
+**Add `kind:` to start the pack with a package declaration.** The conversion then writes `kit/hora-package.json`, which the build validates and copies to `dist/hora-package.json`. Each kind reads its own arguments and refuses the others.
+
+| Kind | Reads | Example |
+| :-- | :-- | :-- |
+| `principles` | nothing | `kind:principles` |
+| `language` | `language` | `kind:language language:python` |
+| `protocol` | `protocols`, a comma-separated list of `<name>@<major>` | `kind:protocol protocols:graphql@1,rest@1` |
+| `origin` | `role` (`backend`, `frontend` or `fullstack`) and `language` | `kind:origin role:backend language:js-ts` |
+
+The declaration maps every skill under `kit/skills/` (the sample, on a first run), so the build accepts the pack, and the map is then yours to refine. An origin starts with `template: null` and the `id` you gave as its `name` (`id:sample` writes `name: "sample"`, not the package name). An existing `kit/hora-package.json` is never overwritten, and a command without `kind:` writes none.
 
 **Nothing is staged but the deletion of that workflow**, made with `git rm` so that it cannot be left out of the commit. Review the conversion with `git status`, `git diff` and `git diff --cached`, and stage the rest yourself.
 
@@ -69,13 +92,13 @@ The package name is one string in every role it appears in: the npm package (sco
 
 ### 2. `kit/skills/<prefix>-sample/`
 
-Delete it once the first real skill is in place, along with both its catalog rows:
+Delete it, along with both its catalog rows, when the pack has a skill of its own:
 
 ```sh
 rm -rf kit/skills/<prefix>-sample
 ```
 
-It is not a skill of this library. It is there so that a clone with no skills of its own is still green — the build and the audit need a skill folder to read, and the document-link test walks the Markdown under `kit/` and fails on an empty set. That last one is why the sample goes **after** the first real skill rather than before it: a first skill carrying no link at all would leave the test with nothing to walk.
+It is not a skill of this library. It is there so that a clone with no skills of its own still has a skill to read and a catalog row to compare. The build, the audit and the document-link test all accept a `kit/skills/` with no skill, so deleting the sample first leaves a pack that still passes. Git keeps no empty folder, so a pack left with no skill commits `kit/skills/.gitkeep` (`touch kit/skills/.gitkeep`), because a fresh clone otherwise has no `kit/skills/` and the build stops on the missing folder. A declaration that maps it keeps a stale entry, so remove that entry too.
 
 The catalogs need nothing else. `docs/skills.md` and `docs/skills.ja.md` keep one row per skill, `` | `name` | summary | `` — the audit compares both against `kit/skills/` in each direction, so a skill added without a row fails, and so does a row naming no skill.
 

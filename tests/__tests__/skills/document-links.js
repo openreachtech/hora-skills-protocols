@@ -11,22 +11,19 @@ import MarkdownDocumentCatalog from '../../tools/MarkdownDocumentCatalog.js'
  *
  * dist/ is a verbatim copy made by the build, so checking kit/ covers
  * what is published.
+ *
+ * One test covers every document, because a pack with no skill holds no document
+ * and Jest refuses a table of no case.
  */
 describe('Documents under kit/', () => {
   describe('should hold no link that resolves to nothing', () => {
     const rootPath = fileURLToPath(new URL('../../../kit/', import.meta.url))
 
-    const catalog = MarkdownDocumentCatalog.create({
-      rootPath,
-    })
-
-    const cases = catalog.collectLinkingDocumentPaths()
-
-    test.each(cases)('%s', documentPath => {
-      const received = catalog.buildDocument({
-        documentPath,
+    test('every document', () => {
+      const received = MarkdownDocumentCatalog.create({
+        rootPath,
       })
-        .collectBrokenLinkTargets()
+        .collectBrokenLinks()
 
       expect(received)
         .toEqual([])

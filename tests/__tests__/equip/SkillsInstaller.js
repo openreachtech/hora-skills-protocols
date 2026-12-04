@@ -75,7 +75,7 @@ describe('SkillsInstaller', () => {
           {
             input: {
               manifestFile: SkillsManifestFile.create({
-                filePath: '/consumer/.hora/{{package-name-here}}.json',
+                filePath: '/consumer/.hora/hora-skills-protocols.json',
                 installationPath: '.claude/skills',
               }),
             },
@@ -83,7 +83,7 @@ describe('SkillsInstaller', () => {
           {
             input: {
               manifestFile: SkillsManifestFile.create({
-                filePath: '.hora/{{package-name-here}}.json',
+                filePath: '.hora/hora-skills-protocols.json',
                 installationPath: 'tools/skills',
               }),
             },
@@ -144,7 +144,7 @@ describe('SkillsInstaller', () => {
             sourceDirectoryPath: '/package/dist/skills',
           },
           expected: {
-            filePath: '/consumer/.hora/{{package-name-here}}.json',
+            filePath: '/consumer/.hora/hora-skills-protocols.json',
             installationPath: '.claude/skills',
           },
         },
@@ -155,7 +155,7 @@ describe('SkillsInstaller', () => {
             sourceDirectoryPath: '/package/dist/skills',
           },
           expected: {
-            filePath: '/tmp/.hora/{{package-name-here}}.json',
+            filePath: '/tmp/.hora/hora-skills-protocols.json',
             installationPath: 'skills',
           },
         },
@@ -232,7 +232,7 @@ describe('SkillsInstaller', () => {
         expect(received)
           .toEqual([
             '.hora',
-            '{{package-name-here}}.json',
+            'hora-skills-protocols.json',
           ])
       })
     })
@@ -266,14 +266,14 @@ describe('SkillsInstaller', () => {
             workingDirectoryPath: '/consumer',
             targetDirectoryPath: '/consumer/.claude/skills',
           },
-          expected: '/consumer/.hora/{{package-name-here}}.json',
+          expected: '/consumer/.hora/hora-skills-protocols.json',
         },
         {
           input: {
             workingDirectoryPath: '/tmp',
             targetDirectoryPath: '/tmp/skills/',
           },
-          expected: '/tmp/.hora/{{package-name-here}}.json',
+          expected: '/tmp/.hora/hora-skills-protocols.json',
         },
       ]
 
@@ -365,12 +365,12 @@ describe('SkillsInstaller', () => {
       const cases = [
         {
           input: {
-            skillName: '@@@@-naming',
+            skillName: 'hopr-naming',
           },
         },
         {
           input: {
-            skillName: '@@@@-cp-table',
+            skillName: 'hopr-cp-table',
           },
         },
         {
@@ -417,7 +417,7 @@ describe('SkillsInstaller', () => {
         },
         {
           input: {
-            skillName: '@@@@-naming/SKILL.md',
+            skillName: 'hopr-naming/SKILL.md',
           },
         },
         {
@@ -487,15 +487,15 @@ describe('SkillsInstaller', () => {
         {
           override: {
             removedSkillNames: [
-              '@@@@-cp-table',
+              'hopr-cp-table',
             ],
             installedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: {
             skillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
         },
@@ -537,18 +537,18 @@ describe('SkillsInstaller', () => {
         {
           override: {
             removedSkillNames: [
-              '@@@@-cp-table',
+              'hopr-cp-table',
             ],
             installedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: {
             removedSkillNames: [
-              '@@@@-cp-table',
+              'hopr-cp-table',
             ],
             installedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
         },
@@ -556,15 +556,15 @@ describe('SkillsInstaller', () => {
           override: {
             removedSkillNames: [],
             installedSkillNames: [
-              '@@@@-naming',
-              '@@@@-jsdoc',
+              'hopr-naming',
+              'hopr-jsdoc',
             ],
           },
           expected: {
             removedSkillNames: [],
             installedSkillNames: [
-              '@@@@-naming',
-              '@@@@-jsdoc',
+              'hopr-naming',
+              'hopr-jsdoc',
             ],
           },
         },
@@ -600,20 +600,20 @@ describe('SkillsInstaller', () => {
         {
           override: {
             recordedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-stub-api',
+              'hopr-query-resolver',
+              'hopr-stub-api',
             ],
           },
           expected: [
             [
-              '/consumer/.claude/skills/@@@@-query-resolver',
+              '/consumer/.claude/skills/hopr-query-resolver',
               {
                 recursive: true,
                 force: true,
               },
             ],
             [
-              '/consumer/.claude/skills/@@@@-stub-api',
+              '/consumer/.claude/skills/hopr-stub-api',
               {
                 recursive: true,
                 force: true,
@@ -650,11 +650,11 @@ describe('SkillsInstaller', () => {
         {
           override: {
             recordedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: [
-            '@@@@-query-resolver',
+            'hopr-query-resolver',
           ],
         },
         {
@@ -690,28 +690,28 @@ describe('SkillsInstaller', () => {
           override: {
             recordedSkillNames: [],
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-naming',
-              '@@@@-own-skill',
+              'hopr-naming',
+              'hopr-own-skill',
               'my-own-skill',
             ],
           },
           expected: [
-            '@@@@-naming',
+            'hopr-naming',
           ],
         },
         {
           override: {
             recordedSkillNames: [],
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-own-skill',
+              'hopr-own-skill',
               'my-own-skill',
             ],
           },
@@ -749,12 +749,12 @@ describe('SkillsInstaller', () => {
           override: {
             recordedSkillNames: [
               '../../../canary',
-              '@@@@-naming',
+              'hopr-naming',
             ],
           },
           expected: [
             [
-              '/consumer/.claude/skills/@@@@-naming',
+              '/consumer/.claude/skills/hopr-naming',
               {
                 recursive: true,
                 force: true,
@@ -799,36 +799,36 @@ describe('SkillsInstaller', () => {
         {
           override: {
             recordedSkillNames: [
-              '@@@@-cp-table',
+              'hopr-cp-table',
             ],
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-naming',
-              '@@@@-own-skill',
+              'hopr-naming',
+              'hopr-own-skill',
             ],
           },
           expected: [
-            '@@@@-cp-table',
-            '@@@@-naming',
+            'hopr-cp-table',
+            'hopr-naming',
           ],
         },
         {
           override: {
             recordedSkillNames: [
-              '@@@@-naming',
+              'hopr-naming',
             ],
             distributedSkillNames: [
-              '@@@@-naming',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-naming',
+              'hopr-naming',
             ],
           },
           expected: [
-            '@@@@-naming',
+            'hopr-naming',
           ],
         },
         {
@@ -836,7 +836,7 @@ describe('SkillsInstaller', () => {
             recordedSkillNames: [],
             distributedSkillNames: [],
             directoryNames: [
-              '@@@@-own-skill',
+              'hopr-own-skill',
             ],
           },
           expected: [],
@@ -869,14 +869,14 @@ describe('SkillsInstaller', () => {
         {
           override: {
             recordedSkillNames: [
-              '@@@@-naming',
+              'hopr-naming',
               '../../../canary',
             ],
             distributedSkillNames: [],
             directoryNames: [],
           },
           expected: [
-            '@@@@-naming',
+            'hopr-naming',
           ],
         },
         {
@@ -885,7 +885,7 @@ describe('SkillsInstaller', () => {
               '..',
               '.',
               '',
-              '@@@@-naming/SKILL.md',
+              'hopr-naming/SKILL.md',
             ],
             distributedSkillNames: [],
             directoryNames: [],
@@ -924,40 +924,40 @@ describe('SkillsInstaller', () => {
         {
           override: {
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-jsdoc',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-jsdoc',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-naming',
-              '@@@@-own-skill',
+              'hopr-naming',
+              'hopr-own-skill',
               'my-own-skill',
             ],
           },
           expected: [
-            '@@@@-naming',
+            'hopr-naming',
           ],
         },
         {
           override: {
             distributedSkillNames: [
-              '@@@@-query-resolver',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-naming',
             ],
             directoryNames: [
-              '@@@@-query-resolver',
-              '@@@@-naming',
+              'hopr-query-resolver',
+              'hopr-naming',
             ],
           },
           expected: [
-            '@@@@-query-resolver',
-            '@@@@-naming',
+            'hopr-query-resolver',
+            'hopr-naming',
           ],
         },
         {
           override: {
             distributedSkillNames: [
-              '@@@@-naming',
+              'hopr-naming',
             ],
             directoryNames: [],
           },
@@ -994,11 +994,11 @@ describe('SkillsInstaller', () => {
           override: {
             dirents: [
               {
-                name: '@@@@-cp-table',
+                name: 'hopr-cp-table',
                 isDirectory: () => true,
               },
               {
-                name: '@@@@-query-resolver',
+                name: 'hopr-query-resolver',
                 isDirectory: () => true,
               },
               {
@@ -1008,8 +1008,8 @@ describe('SkillsInstaller', () => {
             ],
           },
           expected: [
-            '@@@@-cp-table',
-            '@@@@-query-resolver',
+            'hopr-cp-table',
+            'hopr-query-resolver',
           ],
         },
         {
@@ -1071,15 +1071,15 @@ describe('SkillsInstaller', () => {
       const cases = [
         {
           input: {
-            skillName: '@@@@-query-resolver',
+            skillName: 'hopr-query-resolver',
           },
-          expected: '/consumer/.claude/skills/@@@@-query-resolver',
+          expected: '/consumer/.claude/skills/hopr-query-resolver',
         },
         {
           input: {
-            skillName: '@@@@-naming',
+            skillName: 'hopr-naming',
           },
-          expected: '/consumer/.claude/skills/@@@@-naming',
+          expected: '/consumer/.claude/skills/hopr-naming',
         },
       ]
 
@@ -1105,15 +1105,15 @@ describe('SkillsInstaller', () => {
       const cases = [
         {
           input: {
-            skillName: '@@@@-query-resolver',
+            skillName: 'hopr-query-resolver',
           },
-          expected: '/package/dist/skills/@@@@-query-resolver',
+          expected: '/package/dist/skills/hopr-query-resolver',
         },
         {
           input: {
-            skillName: '@@@@-naming',
+            skillName: 'hopr-naming',
           },
-          expected: '/package/dist/skills/@@@@-naming',
+          expected: '/package/dist/skills/hopr-naming',
         },
       ]
 
@@ -1140,12 +1140,12 @@ describe('SkillsInstaller', () => {
         {
           override: {
             distributedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: [
-            '/package/dist/skills/@@@@-query-resolver',
-            '/consumer/.claude/skills/@@@@-query-resolver',
+            '/package/dist/skills/hopr-query-resolver',
+            '/consumer/.claude/skills/hopr-query-resolver',
             {
               recursive: true,
             },
@@ -1154,12 +1154,12 @@ describe('SkillsInstaller', () => {
         {
           override: {
             distributedSkillNames: [
-              '@@@@-naming',
+              'hopr-naming',
             ],
           },
           expected: [
-            '/package/dist/skills/@@@@-naming',
-            '/consumer/.claude/skills/@@@@-naming',
+            '/package/dist/skills/hopr-naming',
+            '/consumer/.claude/skills/hopr-naming',
             {
               recursive: true,
             },
@@ -1290,13 +1290,13 @@ describe('SkillsInstaller', () => {
           },
           input: {
             skillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: {
             version: '0.0.1',
             skillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
         },
@@ -1411,12 +1411,12 @@ describe('SkillsInstaller', () => {
         {
           override: {
             removedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
           expected: {
             removedSkillNames: [
-              '@@@@-query-resolver',
+              'hopr-query-resolver',
             ],
           },
         },
