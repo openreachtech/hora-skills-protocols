@@ -8,7 +8,6 @@ Each skill lives at `kit/skills/<name>/`, directly under the skills directory, a
 
 | Skill | Summary |
 | :-- | :-- |
-| `hopr-sample` | Placeholder skill, carried so that a freshly cloned repository is green. It settles nothing and is not a skill of this library. Delete it, and this row, once the first real skill is in place. |
 
 The audit compares this table against `kit/skills/` in each direction, so a skill added, renamed or dropped moves both catalogs or neither.
 
