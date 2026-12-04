@@ -14,6 +14,10 @@ import BOILERPLATE_TEMPLATE_FILES from '../../../.claude/skills/hora-skills-init
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url))
 
+const declarationSchema = JSON.parse(
+  readFileSync(join(repoRoot, '.claude/skills/build/schemas/hora-package.schema.json'), 'utf8')
+)
+
 /**
  * The directories that hold nothing anybody authored.
  *
@@ -57,6 +61,7 @@ const PLACEHOLDERS = [
  */
 const DESCRIBING_PATHS = [
   '.claude/skills/hora-skills-init',
+  'tests/__tests__/skills/hora-skills-init',
   'tests/__tests__/skills/BOILERPLATE_TEMPLATE_FILES.js',
 ]
 
@@ -185,6 +190,51 @@ describe('BOILERPLATE_TEMPLATE_FILES', () => {
         ...BOILERPLATE_TEMPLATE_FILES.RENAME_PATHS,
       ]
         .filter(it => !existsSync(join(repoRoot, it)))
+
+      expect(received)
+        .toStrictEqual([])
+    })
+  })
+
+  describe('should state the declaration the way the schema does', () => {
+    const { DECLARATION } = BOILERPLATE_TEMPLATE_FILES
+    const { $defs: defs } = declarationSchema
+
+    test('KIND_ARGUMENTS names the kinds of the schema, in its order', () => {
+      expect(Object.keys(DECLARATION.KIND_ARGUMENTS))
+        .toStrictEqual(declarationSchema.properties.kind.enum)
+    })
+
+    test('ROLES equals the roles of an origin', () => {
+      expect(DECLARATION.ROLES)
+        .toStrictEqual(defs.origin.properties.role.enum)
+    })
+
+    test('SCHEMA_VERSION equals the version the schema requires', () => {
+      expect(DECLARATION.SCHEMA_VERSION)
+        .toBe(declarationSchema.properties.schemaVersion.const)
+    })
+
+    test('NAME_PATTERN equals the pattern of a name', () => {
+      expect(DECLARATION.NAME_PATTERN.source)
+        .toBe(defs.name.pattern)
+    })
+
+    test('SKILL_NAME_PATTERN equals the pattern of a skill name', () => {
+      expect(DECLARATION.SKILL_NAME_PATTERN.source)
+        .toBe(defs.skillName.pattern)
+    })
+
+    test('PROTOCOL_ID_PATTERN equals the pattern of a protocol ID', () => {
+      expect(DECLARATION.PROTOCOL_ID_PATTERN.source)
+        .toBe(defs.protocolId.pattern)
+    })
+
+    test('every argument of a kind is one that the schema can carry for it', () => {
+      const received = Object.entries(DECLARATION.KIND_ARGUMENTS)
+        .flatMap(([kind, argumentKeys]) => argumentKeys
+          .filter(argumentKey => !Object.hasOwn(defs[kind].properties, argumentKey))
+          .map(argumentKey => `${kind}: ${argumentKey}`))
 
       expect(received)
         .toStrictEqual([])

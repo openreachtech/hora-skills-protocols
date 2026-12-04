@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import BOILERPLATE_TEMPLATE_FILES from './BOILERPLATE_TEMPLATE_FILES.js'
+import DeclarationSkeleton from './DeclarationSkeleton.js'
 
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 
@@ -45,6 +46,7 @@ const ARGUMENT_PATTERNS = {
  * package, since `repository` in `package.json` resolves to the same string.
  */
 const BOILERPLATE_ONLY_PATH = '.github/workflows/boilerplate-version.yml'
+const DECLARATION_PATH = 'kit/hora-package.json'
 const BOILERPLATE_NAME_MARK = '-boilerplate'
 
 /**
@@ -101,7 +103,7 @@ function collectTokenProblems ({
       .map(token => `${JSON.stringify(token)} is not key:value`),
 
     ...keys
-      .filter(key => key !== '' && !Object.hasOwn(ARGUMENT_PATTERNS, key))
+      .filter(key => key !== '' && !Object.hasOwn(ARGUMENT_PATTERNS, key) && !DeclarationSkeleton.ARGUMENT_KEYS.includes(key))
       .map(key => `${key}: is not an argument of this conversion`),
 
     ...keys
@@ -244,6 +246,57 @@ function renamePaths ({
 }
 
 /**
+ * Name the skills the pack holds, which a declaration's map has to cover.
+ *
+ * @returns {Array<string>} The folder names under `kit/skills/`, sorted.
+ */
+function collectSkillNames () {
+  const skillsPath = join(repoRoot, 'kit/skills')
+
+  return existsSync(skillsPath)
+    ? readdirSync(skillsPath, { withFileTypes: true })
+      .filter(it => it.isDirectory())
+      .map(it => it.name)
+      .toSorted()
+    : []
+}
+
+/**
+ * Write the declaration a new pack starts with, unless one is already there.
+ * It is never overwritten, and its map covers the skills as left after the rename.
+ *
+ * @param {{
+ *   valueHash: Record<string, string>
+ * }} params - Parameters.
+ * @returns {'written' | 'kept' | 'none'} What became of the declaration.
+ */
+function writeDeclaration ({
+  valueHash,
+}) {
+  const skeleton = DeclarationSkeleton.create({
+    id: valueHash.id,
+    prefix: valueHash.prefix,
+    valueHash,
+    skillNames: collectSkillNames(),
+  })
+
+  if (!skeleton.hasDeclaration) {
+    return 'none'
+  }
+
+  const absolutePath = join(repoRoot, DECLARATION_PATH)
+
+  if (existsSync(absolutePath)) {
+    return 'kept'
+  }
+
+  mkdirSync(join(repoRoot, 'kit'), { recursive: true })
+  writeFileSync(absolutePath, `${JSON.stringify(skeleton.build(), null, 2)}\n`)
+
+  return 'written'
+}
+
+/**
  * Delete the workflow a boilerplate alone needs, unless this is a boilerplate.
  *
  * The deletion is made with `git rm`, so it is staged and cannot be left out of
@@ -274,14 +327,21 @@ function deleteBoilerplateOnlyPath ({
 }
 
 const givenValueHash = parseArguments({ args: process.argv.slice(2) })
+const givenSkeleton = DeclarationSkeleton.create({
+  id: givenValueHash.id,
+  prefix: givenValueHash.prefix,
+  valueHash: givenValueHash,
+})
 const argumentProblems = [
   ...collectTokenProblems({ args: process.argv.slice(2) }),
   ...collectArgumentProblems({ valueHash: givenValueHash }),
+  ...givenSkeleton.collectProblems(),
 ]
 
 if (argumentProblems.length > 0) {
-  process.stdout.write('Nothing was written. Give both arguments, and nothing else, as key:value\n\n')
-  process.stdout.write('    node .claude/skills/hora-skills-init/scripts/hora-skills-init.js id:furo prefix:hof\n\n')
+  process.stdout.write('Nothing was written. Give both arguments as key:value, and kind with what it reads to start a declaration\n\n')
+  process.stdout.write('    node .claude/skills/hora-skills-init/scripts/hora-skills-init.js id:furo prefix:hof\n')
+  process.stdout.write('    node .claude/skills/hora-skills-init/scripts/hora-skills-init.js id:furo prefix:hof kind:origin role:backend language:js-ts\n\n')
 
   argumentProblems.forEach(problem => {
     process.stdout.write(`    ${problem}\n`)
@@ -294,8 +354,14 @@ const givenResolutions = buildResolutions({ valueHash: givenValueHash })
 const rewriteReport = rewriteContents({ resolutions: givenResolutions })
 const renameReports = renamePaths({ resolutions: givenResolutions })
 const workflowOutcome = deleteBoilerplateOnlyPath({ valueHash: givenValueHash })
+const declarationOutcome = writeDeclaration({ valueHash: givenValueHash })
 
-if (rewriteReport.rewrittenPaths.length === 0 && renameReports.length === 0 && workflowOutcome !== 'deleted') {
+if (
+  rewriteReport.rewrittenPaths.length === 0
+  && renameReports.length === 0
+  && workflowOutcome !== 'deleted'
+  && declarationOutcome !== 'written'
+) {
   process.stdout.write('No placeholder is left. This repository has already been resolved.\n')
 
   process.exit(0)
@@ -332,6 +398,14 @@ if (workflowOutcome === 'deleted') {
 
 if (workflowOutcome === 'kept') {
   process.stdout.write(`    Kept ${BOILERPLATE_ONLY_PATH}, since this repository is a boilerplate too\n`)
+}
+
+if (declarationOutcome === 'written') {
+  process.stdout.write(`    Wrote ${DECLARATION_PATH} for kind ${givenValueHash.kind}\n`)
+}
+
+if (declarationOutcome === 'kept') {
+  process.stdout.write(`    Kept ${DECLARATION_PATH}, which was already there\n`)
 }
 
 process.exit(0)

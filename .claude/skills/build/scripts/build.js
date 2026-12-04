@@ -1,12 +1,26 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import config from '../../../../hora.skills.config.js'
+import PackageDeclarationChecker from './PackageDeclarationChecker.js'
 
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 const sourceRoot = join(repoRoot, 'kit/skills')
 const outputRoot = join(repoRoot, 'dist/skills')
+const declarationSource = join(repoRoot, 'kit/hora-package.json')
+const declarationOutput = join(repoRoot, 'dist/hora-package.json')
+const stackSource = join(repoRoot, 'kit/stack')
+const stackOutput = join(repoRoot, 'dist/stack')
+const packageJsonPath = join(repoRoot, 'package.json')
 const prefix = config.skillPrefix
 
 /*
@@ -26,6 +40,15 @@ const IGNORED_FILE_NAMES = [
   'Thumbs.db',
   'ehthumbs.db',
   'ehthumbs_vista.db',
+]
+
+/*
+ * `.gitkeep` holds `kit/skills/` open in a pack that has no skill yet. It is passed
+ * over there alone: inside a skill it is the skill's own file, and it is copied.
+ */
+const TOP_LEVEL_IGNORED_FILE_NAMES = [
+  ...IGNORED_FILE_NAMES,
+  '.gitkeep',
 ]
 
 /**
@@ -119,8 +142,62 @@ function readSkillEntry (dirent) {
   }
 }
 
+/**
+ * Collect the ways the package declaration breaks its schema or the pack around it.
+ *
+ * A pack without `kit/hora-package.json` has nothing to check, so it gets no issue.
+ *
+ * @param {Array<ReturnType<typeof readSkillEntry>>} entries - Children of kit/skills/.
+ * @returns {Array<string>} One message per problem.
+ */
+function collectDeclarationIssues (entries) {
+  if (!existsSync(declarationSource)) {
+    return []
+  }
+
+  const declaration = parseJson(readFileSync(declarationSource, 'utf8'))
+
+  if (declaration.error) {
+    return [`kit/hora-package.json is not valid JSON: ${declaration.error}`]
+  }
+
+  return PackageDeclarationChecker.create()
+    .collectProblems({
+      declaration: declaration.value,
+      skillNames: entries
+        .filter(it => it.isDirectory)
+        .map(it => it.folderName),
+      packageJson: JSON.parse(readFileSync(packageJsonPath, 'utf8')),
+    })
+    .map(it => `Package declaration: ${it}`)
+}
+
+/**
+ * Parse JSON text without throwing.
+ *
+ * @param {string} text - JSON text.
+ * @returns {{value: unknown, error: string | null}} The value, or the reason the text is not JSON.
+ */
+function parseJson (text) {
+  try {
+    return {
+      value: JSON.parse(text),
+      error: null,
+    }
+  } catch (error) {
+    return {
+      value: null,
+      error: error.message,
+    }
+  }
+}
+
+if (!existsSync(sourceRoot)) {
+  throw new Error('Cannot build kit/skills: the directory does not exist\n')
+}
+
 const skillEntries = readdirSync(sourceRoot, { withFileTypes: true })
-  .filter(it => !IGNORED_FILE_NAMES.includes(it.name))
+  .filter(it => !TOP_LEVEL_IGNORED_FILE_NAMES.includes(it.name))
   .map(it => readSkillEntry(it))
 
 const issues = [
@@ -147,6 +224,8 @@ const issues = [
   ...skillEntries
     .filter(it => it.name !== null && it.name !== it.folderName)
     .map(it => `name: ${it.name} does not match its folder: kit/skills/${it.folderName}/`),
+
+  ...collectDeclarationIssues(skillEntries),
 ]
 
 if (issues.length > 0) {
@@ -160,8 +239,25 @@ if (issues.length > 0) {
 }
 
 rmSync(outputRoot, { recursive: true, force: true })
+rmSync(declarationOutput, { force: true })
+rmSync(stackOutput, { recursive: true, force: true })
 
 mkdirSync(outputRoot, { recursive: true })
+
+if (existsSync(declarationSource)) {
+  copyFileSync(declarationSource, declarationOutput)
+}
+
+if (existsSync(stackSource)) {
+  cpSync(
+    stackSource,
+    stackOutput,
+    {
+      recursive: true,
+      filter: source => !IGNORED_FILE_NAMES.includes(basename(source)),
+    }
+  )
+}
 
 skillEntries.forEach(({ absolutePath, folderName }) => {
   cpSync(

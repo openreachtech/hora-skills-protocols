@@ -11,6 +11,8 @@ That protection is only as real as the layout. A skill placed one directory deep
 
 ## What is checked
 
+A `kit/skills/` that does not exist is a failure, as it is for the build. An empty `kit/skills/` is not, because a pack that ships a declaration and no skill is allowed.
+
 For every entry directly under `kit/skills/`:
 
 - **An entry under `kit/skills/` that is not a directory, or a directory with no `SKILL.md` directly inside it, is a failure.** Only skill folders belong there, and a folder with no `SKILL.md` installs nothing.
@@ -32,7 +34,7 @@ The walk starts at `kit/skills/` and goes nowhere else. This repository's own sk
 
 These are exactly the failures the build aborts on, and they are stated identically in both places on purpose. The build enforces them because a violation would destroy or misplace its output; this audit enforces them so a CI job can reject the commit before anyone runs a build. Neither is a substitute for the other, so the rule is written out in both rather than shared through an import that would tie one skill's script to the other's — and a test pins the two copies of the name pattern to each other, so changing it in one place alone fails.
 
-The files an operating system leaves in a folder it has shown — `.DS_Store`, `Thumbs.db`, `ehthumbs.db`, `ehthumbs_vista.db` — are passed over, as the build passes them over: `.gitignore` keeps them out of the repository, so CI never sees one, and a copy in a working tree is not a problem of the kit.
+The files an operating system leaves in a folder it has shown (`.DS_Store`, `Thumbs.db`, `ehthumbs.db`, `ehthumbs_vista.db`) are passed over, as the build passes them over: `.gitignore` keeps them out of the repository, so CI never sees one, and a copy in a working tree is not a problem of the kit. A `.gitkeep` directly under `kit/skills/` is passed over too, because it holds the folder open in a pack with no skill yet.
 
 Every problem found is reported, grouped by kind, in one run: fixing a layout mistake often surfaces the next one, and a report that stops at the first failure would take as many runs as there are mistakes.
 

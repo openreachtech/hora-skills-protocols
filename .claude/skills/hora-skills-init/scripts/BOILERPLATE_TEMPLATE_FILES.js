@@ -57,6 +57,30 @@ const BOILERPLATE_TEMPLATE_FILES = {
     'kit/skills/hopr-sample',
     'lib/equip/hora-skills-protocols.js',
   ],
+
+  /**
+   * What a new pack's `kit/hora-package.json` may start from, as the build schema states it.
+   * `tests/__tests__/skills/BOILERPLATE_TEMPLATE_FILES.js` pins each value to that schema.
+   */
+  DECLARATION: {
+    SCHEMA_VERSION: 1,
+
+    /**
+     * The arguments each kind reads besides `kind`, all of them required.
+     */
+    KIND_ARGUMENTS: {
+      origin: ['role', 'language'],
+      protocol: ['protocols'],
+      language: ['language'],
+      principles: [],
+    },
+
+    ROLES: ['backend', 'frontend', 'fullstack'],
+    NAME_PATTERN: /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/u,
+    SKILL_NAME_PATTERN: /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/u,
+    PROTOCOL_ID_PATTERN: /^[a-z][a-z0-9]*(-[a-z0-9]+)*@[1-9][0-9]*$/u,
+    HORA_KIT_RANGE: '>=1.0.0 <2.0.0',
+  },
 }
 
 export default BOILERPLATE_TEMPLATE_FILES

@@ -1,6 +1,6 @@
 ---
 name: hora-skills-init
-description: "Repository-specific conversion that resolves the two placeholders a clone of this boilerplate carries — `{{package-name-here}}` for the unscoped package name and `@@@@` for the skill prefix — across the files a whitelist names, renames the entry file and the sample skill folder along with them, deletes the version guard workflow unless the clone is a boilerplate too, and reports what it changed. Use once, right after cloning the boilerplate, before the first real commit. It writes no `description`, deletes no sample skill, runs no `npm install`, and stages nothing but that deletion."
+description: "Repository-specific conversion that resolves the two placeholders a clone of this boilerplate carries (`{{package-name-here}}` for the unscoped package name and `@@@@` for the skill prefix) across the files a whitelist names, renames the entry file and the sample skill folder along with them, deletes the version guard workflow unless the clone is a boilerplate too, and reports what it changed. With `kind:` it also starts `kit/hora-package.json`. Use once, right after cloning the boilerplate, before the first real commit. It writes no `description`, deletes no sample skill, runs no `npm install`, and stages nothing but that deletion."
 ---
 
 # Init
@@ -25,7 +25,16 @@ description: "Repository-specific conversion that resolves the two placeholders 
 | `id` | `hora-skills-<id>`, the unscoped package name | `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
 | `prefix` | `skillPrefix`, so skill names become `<prefix>-…` | `^(?=.{2,62}$)[a-z0-9]+(?:-[a-z0-9]+)*$` |
 
-**Ask for whichever is missing rather than guessing.** With no arguments, ask for both.
+Four more arguments are optional, and they start the package declaration `kit/hora-package.json`. Give none and no declaration is written.
+
+| Argument | Rule |
+| :-- | :-- |
+| `kind` | `origin`, `protocol`, `language` or `principles` |
+| `role` | `backend`, `frontend` or `fullstack`. Required for `origin`, refused for the other kinds |
+| `language` | A name such as `js-ts` or `python`. Required for `origin` and `language`, refused for the others |
+| `protocols` | Comma-separated `<name>@<major>` such as `graphql@1,rest@1`. Required for `protocol`, refused for the others |
+
+**Ask for whichever is missing rather than guessing.** With no arguments, ask for `id` and `prefix`. Ask for `kind` and what it reads only when the user says the pack needs a declaration.
 
 - **Both are lowercase letters and digits joined by single hyphens.** `alpha-`, `-alpha` and `alpha--example` are refused.
 - **`id` is not the whole name.** `hora-skills-` is fixed, so `id:furo` gives `hora-skills-furo` and `id:ort-furo` gives `hora-skills-ort-furo`. A family that changes that prefix, or the `@openreachtech` scope, is a later version's work.
@@ -38,14 +47,19 @@ Then run the script with the two values, in the same shape:
 node .claude/skills/hora-skills-init/scripts/hora-skills-init.js id:furo prefix:hof
 ```
 
-It writes nothing and exits `1` where either value is absent or does not hold, naming which — so a bad answer is asked again rather than half-applied — and where a token is not one of its arguments or repeats one. Where no placeholder is left it says so and exits `0`, which is what a second run reports.
+```sh
+node .claude/skills/hora-skills-init/scripts/hora-skills-init.js id:furo prefix:hof kind:origin role:backend language:js-ts
+```
+
+It writes nothing and exits `1` where either value is absent or does not hold, naming which, so a bad answer is asked again rather than half-applied, and where a token is not one of its arguments or repeats one. The same holds for a declaration argument that is missing for its kind, unused by it, or malformed, and for any of them given without `kind`. Where no placeholder is left it says so and exits `0`, which is what a second run reports.
 
 ## What it does
 
 1. **Replaces both placeholders** in the files `scripts/BOILERPLATE_TEMPLATE_FILES.js` names, writing back only the ones whose content changed.
 2. **Renames the paths that carry a placeholder in their own name** — the entry file under `lib/equip/`, and the sample skill folder under `kit/skills/` along with everything in it.
 3. **Deletes `.github/workflows/boilerplate-version.yml`, unless the repository is a boilerplate too**, with `git rm`, so the deletion is staged and cannot be left out of the commit. A workflow that is no longer there is passed over.
-4. **Reports** how many files it rewrote, how many places each placeholder took, each rename, and whether it deleted the workflow or kept it. A second run that only deletes the workflow resolved no placeholder, so it reports the deletion alone.
+4. **Writes `kit/hora-package.json` when `kind` is given**, from the arguments alone: `schemaVersion`, the `kind`, and the fields that kind needs. `principles` and `protocol` map every skill under `kit/skills/` (`principles` to `any`, `protocol` to the first protocol), so the build accepts the pack, and the map is yours to refine. An `origin` takes the package id as its `name`, `template: null` and `horaKit: ">=1.0.0 <2.0.0"`. A file that is already there is kept, never overwritten.
+5. **Reports** how many files it rewrote, how many places each placeholder took, each rename, whether it deleted the workflow or kept it, and whether it wrote the declaration or kept the one it found. A second run that only deletes the workflow resolved no placeholder, so it reports the deletion alone.
 
 **The list is written down rather than discovered.** A boilerplate is a fixed tree, so `tests/__tests__/skills/BOILERPLATE_TEMPLATE_FILES.js` holds the list against the tree instead: a file that gains a placeholder without joining it fails there rather than surviving a conversion with the placeholder still in it.
 
@@ -62,7 +76,8 @@ It writes nothing and exits `1` where either value is absent or does not hold, n
 | | |
 | :-- | :-- |
 | `description` in `package.json`, and the opening line of each README | The one sentence a person writes. It is `TODO: fulfill here`, and it occupies a whole field or a whole line |
-| `kit/skills/<prefix>-sample/` | It goes once the first real skill is in place, along with its row in both catalogs. Not before: `kit/` with no Markdown under it fails the document-link test |
+| `kit/skills/<prefix>-sample/` | It goes once the first real skill is in place, along with its row in both catalogs and its entry in the declaration's map. The build tolerates a map entry for a skill that is gone, but refuses a skill the map leaves out |
+| The rest of the declaration | `displayName`, `serves`, `consumes`, `defaultProtocol`, `requires` and an origin's `template` are decisions for a person |
 | `npm install` | Not needed. `package-lock.json` carries the placeholder too and is converted with everything else, so `npm ci` resolves the tree as it stands |
 | `.github/workflows/boilerplate-version.yml` | Nothing to do. The conversion deletes it outside a boilerplate, and keeps it in one |
 | `about-boilerplate.md` | Nothing to do. It records the boilerplate this repository came from, and it becomes that record by the repository's name changing |
@@ -76,7 +91,7 @@ It writes nothing and exits `1` where either value is absent or does not hold, n
 **Delete it once the conversion is committed.** The conversion rewrites `scripts/BOILERPLATE_TEMPLATE_FILES.js`, the whitelist it reads — the `RENAME_PATHS` entries name the paths it renamed — so until that change is committed, `git rm` refuses the folder with `the following file has local modifications`.
 
 ```sh
-git rm -r .claude/skills/hora-skills-init tests/__tests__/skills/BOILERPLATE_TEMPLATE_FILES.js
+git rm -r .claude/skills/hora-skills-init tests/__tests__/skills/hora-skills-init tests/__tests__/skills/BOILERPLATE_TEMPLATE_FILES.js
 ```
 
 **Nothing turns red either way.** Every check passes with the skill still in place — the pinning test asserts that no placeholder escaped the list, which is exactly what a finished conversion leaves true. So this is a choice about context rather than about correctness, and declining it is fine.
