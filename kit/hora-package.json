@@ -7,5 +7,9 @@
     "json-rpc@1",
     "rest@1"
   ],
-  "skillProtocols": {}
+  "skillProtocols": {
+    "hopr-action-call-contract": "action-call@1",
+    "hopr-rest-client": "rest@1",
+    "hopr-rest-server": "rest@1"
+  }
 }

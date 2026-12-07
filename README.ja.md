@@ -14,7 +14,7 @@ API プロトコルのスキルを配布するパッケージです。
 
 `@openreachtech/hora-skills-protocols` では、全スキル名に `hopr-` プレフィックスが付与されています。
 
-このリリースにはまだスキルがありません。同梱する `dist/hora-package.json` が API プロトコル `action-call@1`、`graphql@1`、`json-rpc@1`、`rest@1` を宣言しており、`hora-skills-ort-renchan` や `hora-skills-ort-furo` などのオリジンパックがこのパッケージを peer として指定できます。プロトコルのスキルは今後のマイナーリリースで追加します。
+このパッケージは `dist/hora-package.json` で対応する API プロトコルを宣言し、配布する各スキルを該当するプロトコルに割り当てます。このパッケージが配布するスキルは、下のカタログで確認できます。
 
 [**スキルカタログ**](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.ja.md) ([English](https://github.com/openreachtech/hora-skills-protocols/blob/main/docs/skills.md)) — このパッケージに収録された全スキルの一覧と概要(1〜2 行)を、呼び出しコマンド名で並べています。
 
