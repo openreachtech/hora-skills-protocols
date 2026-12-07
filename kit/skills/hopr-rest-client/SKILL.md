@@ -1,6 +1,6 @@
 ---
 name: hopr-rest-client
-description: "Call an external REST service and normalize its responses at the application's boundary. Use when adding or changing an outbound integration, its deadline or retry policy, or its mapping of provider failures. The REST server convention owns the routes your application serves."
+description: "Call an external REST service and normalize its responses at the application's boundary. Use when adding or changing an outbound integration, its deadline or retry policy, or its mapping of provider failures. Use the REST server convention when serving or calling the project's own routes."
 ---
 
 # External REST client
