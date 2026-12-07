@@ -33,7 +33,7 @@ Use one caller transport for the route. On HTTP `200`, check the envelope and re
 
 ## Pagination, repeat submissions, and long work
 
-- Paginate lists with an integer `limit` from 1 to 100 (default 20) and a nonnegative integer `offset` (default 0). Return the page with its `limit`, `offset`, and `total` for the filtered collection before paging.
+- Paginate lists with an integer `limit` from 1 to 100 (default 20) and a nonnegative integer `offset` (default 0). A project may set an upper bound for `offset` and record it in the action's contract row. Return the page with its `limit`, `offset`, and `total` for the filtered collection before paging.
 - For writes that need deduplication, declare a `request_id` UUID in the action's arguments. Generate it once per intent and reuse it when retrying that intent. The server deduplicates within the selected account even when calls overlap, and returns the original result for a repeat.
 - For long work, return an operation ID promptly, then let the caller query its status using that ID. Canceling a client wait does not cancel the server's work.
 - Send files through a REST route. Keep file bytes out of action JSON.
@@ -44,7 +44,7 @@ Put the contract at `.hora/contracts/<version>/<server>.md`. Use the server name
 
 | action | kind | permission | arguments | result | errors |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| `list_items` | `query` | `read` | `limit` integer 1 to 100, default 20; `offset` nonnegative integer, default 0 | `items` array of item summaries; `limit`, `offset`, `total` integers | `invalid_arguments`: a paging argument failed validation |
+| `list_items` | `query` | `read` | `limit` integer 1 to 100, default 20; `offset` integer 0 to 1000000, default 0 | `items` array of item summaries; `limit`, `offset`, `total` integers | `invalid_arguments`: a paging argument failed validation |
 
 For each argument, record its name, type, whether it is required, and any default or bound. Describe the value inside `result`, including the fields of any named shape. List each action error code and its meaning, including `invalid_arguments` for validation. Leave endpoint refusals out of the action rows.
 
