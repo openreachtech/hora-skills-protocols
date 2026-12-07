@@ -8,6 +8,9 @@ Each skill lives at `kit/skills/<name>/`, directly under the skills directory, a
 
 | Skill | Summary |
 | :-- | :-- |
+| `hopr-action-call-contract` | Define, serve, and consume the shared `action-call@1` contract. |
+| `hopr-rest-client` | Call external REST services with bounded waits and retries, and map their failures. |
+| `hopr-rest-server` | Define and serve versioned `rest@1` routes, including uploads, health checks, and the current session. |
 
 The audit compares this table against `kit/skills/` in each direction, so a skill added, renamed or dropped moves both catalogs or neither.
 
