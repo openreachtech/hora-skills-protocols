@@ -1,6 +1,6 @@
 ---
 name: hopr-rest-server
-description: "Define or serve a rest@1 route and check that its callers read the same HTTP contract. Use for response bodies, route versioning, multipart uploads, health checks, and the current-session route. Outbound calls to external services follow the REST client convention."
+description: "Define, serve, or consume the project's own rest@1 routes. Use when changing a route contract, including health, file transfer, or session routes, or checking that the server and callers agree. Outbound calls to external services follow the REST client convention."
 ---
 
 # REST server
@@ -35,6 +35,11 @@ Use `multipart/form-data` for uploads. Declare the part names, allowed types, fi
 }
 ```
 
+In the same session API, expose these routes beside `me`.
+
+- `POST /api/v1/login` is public and still requires a valid CSRF token. The caller can obtain the token from `GET /api/v1/me` before signing in. On success, start the session, rotate the CSRF token, and return `200` with the same body as `me`. The caller reads the new cookie value before sending its next request that needs CSRF protection.
+- `POST /api/v1/logout` requires a valid session and CSRF token. End the session and return the response declared in the server contract.
+
 ## Verify the route
 
-Check the contract's success and refusal bodies, including the status and any field errors. Check that a missing session, insufficient permission, missing CSRF token, or invalid upload is refused without doing the work or changing state. Verify that the health check needs no credentials and that both `me` responses set the CSRF cookie. When changing a version, test the previous route against its unchanged contract.
+Check the contract's success and refusal bodies, including the status and any field errors. Check that a missing session, insufficient permission, missing CSRF token, or invalid upload is refused without doing the work or changing state. Verify that the health check needs no credentials and that both `me` responses set the CSRF cookie. Check that login without a valid CSRF token establishes no session, the pre-login token fails after sign-in, and logout ends the session. When changing a version, test the previous route against its unchanged contract.
